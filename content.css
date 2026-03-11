@@ -1,0 +1,369 @@
+/* ============================================================
+   ChatGPT Split View – content.css
+   
+   All split-view layout lives here.
+   Activated by:  html.csv-active
+   Nodes tagged:  [data-csv-role="container | thread | composer"]
+   ============================================================ */
+
+/* ── Floating Action Button ────────────────────────────────── */
+#csv-fab {
+  position: fixed;
+  bottom: 80px;
+  right: 20px;
+  z-index: 9999;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 2px solid #d1d5db;
+  background: #ffffff;
+  color: #6b7280;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  transition: background 0.2s, color 0.2s, border-color 0.2s, transform 0.15s;
+  padding: 0;
+  outline: none;
+}
+
+#csv-fab:hover {
+  background: #f3f4f6;
+  border-color: #9ca3af;
+  transform: scale(1.08);
+}
+
+/* Active (split view ON) state */
+#csv-fab.csv-fab--active {
+  background: #10a37f;   /* ChatGPT brand green */
+  border-color: #0d8c6e;
+  color: #ffffff;
+  box-shadow: 0 2px 10px rgba(16, 163, 127, 0.40);
+}
+
+#csv-fab.csv-fab--active:hover {
+  background: #0d8c6e;
+}
+
+/* Dark-mode support */
+@media (prefers-color-scheme: dark) {
+  #csv-fab {
+    background: #2d2d2d;
+    border-color: #4b5563;
+    color: #d1d5db;
+  }
+  #csv-fab:hover {
+    background: #3a3a3a;
+  }
+}
+
+/* ── Global scroll lock ────────────────────────────────────── */
+/*
+  Lock html+body so the browser never scrolls the whole viewport
+  when the textarea gains focus or a response streams in.
+*/
+html.csv-active,
+html.csv-active body {
+  overflow: hidden !important;
+  height: 100% !important;
+}
+
+/*
+  Only the REAL ancestor chain (tagged by JS) gets height propagation.
+  Use `overflow: clip` instead of `hidden` — it prevents overflow painting
+  without creating a new scroll container or stacking context, so it does
+  NOT corrupt ChatGPT's backdrop-filter / color-scheme / z-index layers.
+*/
+html.csv-active [data-csv-role="ancestor"] {
+  height: 100% !important;
+  overflow: clip !important;
+  min-height: 0 !important;
+}
+
+/* ── Split layout ───────────────────────────────────────────── */
+
+/*
+  When active, the tagged container becomes a flex-row.
+  Left  (thread)   : 58% width, independently scrollable
+  Right (composer) : 42% width, fixed height, no overflow push
+*/
+
+html.csv-active [data-csv-role="container"] {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: stretch !important;
+  /* Use 100vh so height works even if parent chain has no explicit height */
+  height: 100vh !important;
+  max-height: 100vh !important;
+  overflow: hidden !important;
+  gap: 0 !important;
+  position: relative !important;
+}
+
+/* ── Left panel: conversation thread ───────────────────────── */
+html.csv-active [data-csv-role="thread"] {
+  flex: 0 0 58% !important;
+  width: 58% !important;
+  max-width: 58% !important;
+  height: 100% !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  border-right: 1px solid #e5e7eb !important;
+  padding-bottom: 24px !important;
+  box-sizing: border-box !important;
+  /* Disable browser scroll-anchoring so new content below doesn't
+     nudge the viewport position at all */
+  overflow-anchor: none !important;
+  /* Disable smooth-scroll so ChatGPT cannot animate a scroll */
+  scroll-behavior: auto !important;
+}
+
+/* ── Right panel: composer / input area ─────────────────────── */
+html.csv-active [data-csv-role="composer"] {
+  flex: 0 0 42% !important;
+  width: 42% !important;
+  max-width: 42% !important;
+  height: 100% !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-end !important;
+  box-sizing: border-box !important;
+  padding: 16px 16px 16px 16px !important;
+  background: inherit !important;
+}
+
+/* Make the textarea fill the panel nicely */
+html.csv-active [data-csv-role="composer"] #prompt-textarea {
+  min-height: 80px !important;
+  max-height: 320px !important;
+  resize: none !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+/* ── Dark-mode: panel border ────────────────────────────────── */
+@media (prefers-color-scheme: dark) {
+  html.csv-active [data-csv-role="thread"] {
+    border-right-color: #374151 !important;
+  }
+}
+
+/* ── Allow flex children to shrink below their content size ─── */
+html.csv-active [data-csv-role="container"] > * {
+  min-height: 0 !important;
+}
+
+/* ── Response mirror in right panel ─────────────────────────── */
+#csv-response-mirror {
+  flex: 1 1 auto;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  margin-bottom: 12px;
+  background: #ffffff;
+  min-height: 0;
+}
+
+.csv-mirror-header {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border-bottom: 1px solid #e5e7eb;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #6b7280;
+  background: #f9fafb;
+  border-radius: 12px 12px 0 0;
+  flex-shrink: 0;
+}
+
+.csv-mirror-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #10a37f;
+  flex-shrink: 0;
+  animation: csv-dot-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes csv-dot-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%       { opacity: 0.35; transform: scale(0.8); }
+}
+
+.csv-mirror-body {
+  padding: 16px 18px;
+  overflow-y: auto;
+  flex: 1 1 auto;
+  min-height: 0;
+  color: #111827;
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+  font-size: 16px;
+  line-height: 1.75;
+}
+
+.csv-mirror-empty {
+  color: #9ca3af;
+  font-style: italic;
+  font-size: 13px;
+}
+
+/* ── Prose reset inside the mirror body ─────────────────────── */
+/* Images */
+.csv-mirror-body img {
+  max-width: 100% !important;
+  height: auto !important;
+  display: inline-block !important;
+  border-radius: 6px;
+  margin: 4px 4px 4px 0;
+}
+
+/* Image grid wrappers ChatGPT uses */
+.csv-mirror-body [class*="grid"],
+.csv-mirror-body [class*="flex"] {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+}
+
+/* Paragraphs */
+.csv-mirror-body p {
+  margin: 0 0 0.85em 0;
+}
+.csv-mirror-body p:last-child { margin-bottom: 0; }
+
+/* Headings */
+.csv-mirror-body h1,
+.csv-mirror-body h2,
+.csv-mirror-body h3,
+.csv-mirror-body h4 {
+  font-weight: 700;
+  margin: 1.1em 0 0.45em;
+  line-height: 1.3;
+  color: #111827;
+}
+.csv-mirror-body h1 { font-size: 1.35em; }
+.csv-mirror-body h2 { font-size: 1.18em; }
+.csv-mirror-body h3 { font-size: 1.05em; }
+.csv-mirror-body h4 { font-size: 0.95em; }
+
+/* Lists */
+.csv-mirror-body ul,
+.csv-mirror-body ol {
+  margin: 0.5em 0 0.85em 0;
+  padding-left: 1.6em;
+}
+.csv-mirror-body ul { list-style-type: disc; }
+.csv-mirror-body ul ul { list-style-type: circle; }
+.csv-mirror-body ol { list-style-type: decimal; }
+.csv-mirror-body li {
+  margin: 0.25em 0;
+  padding-left: 0.2em;
+}
+.csv-mirror-body li > p { margin: 0; }
+
+/* Inline code */
+.csv-mirror-body code:not(pre code) {
+  background: #f3f4f6;
+  color: #1f2937;
+  border-radius: 4px;
+  padding: 0.15em 0.4em;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  font-size: 0.875em;
+}
+
+/* Code blocks — no colour overrides; let ChatGPT's own cloned classes render */
+.csv-mirror-body pre {
+  border-radius: 8px;
+  overflow-x: auto;
+  margin: 0.8em 0;
+  font-size: 0.875em;
+  line-height: 1.6;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+}
+.csv-mirror-body pre code {
+  padding: 0;
+  font-size: inherit;
+  font-family: inherit;
+}
+
+/* Bold / italic */
+.csv-mirror-body strong { font-weight: 700; }
+.csv-mirror-body em     { font-style: italic; }
+
+/* Blockquote */
+.csv-mirror-body blockquote {
+  border-left: 3px solid #10a37f;
+  margin: 0.8em 0;
+  padding: 6px 14px;
+  color: #4b5563;
+  background: #f0fdf4;
+  border-radius: 0 6px 6px 0;
+}
+
+/* Tables */
+.csv-mirror-body table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 0.8em 0;
+  font-size: 0.9em;
+}
+.csv-mirror-body th,
+.csv-mirror-body td {
+  border: 1px solid #e5e7eb;
+  padding: 6px 10px;
+  text-align: left;
+}
+.csv-mirror-body th { background: #f3f4f6; font-weight: 600; }
+
+/* Horizontal rule */
+.csv-mirror-body hr {
+  border: none;
+  border-top: 1px solid #e5e7eb;
+  margin: 1em 0;
+}
+
+/* Mirror scrollbar */
+.csv-mirror-body::-webkit-scrollbar { width: 5px; }
+.csv-mirror-body::-webkit-scrollbar-thumb {
+  background: rgba(156, 163, 175, 0.5);
+  border-radius: 3px;
+}
+.csv-mirror-body::-webkit-scrollbar-track { background: transparent; }
+
+/* Dark mode */
+@media (prefers-color-scheme: dark) {
+  #csv-response-mirror { background: #1e1e1e; border-color: #374151; }
+  .csv-mirror-header   { background: #262626; border-color: #374151; color: #9ca3af; }
+  .csv-mirror-body     { color: #e5e7eb; }
+  .csv-mirror-body h1,
+  .csv-mirror-body h2,
+  .csv-mirror-body h3,
+  .csv-mirror-body h4  { color: #f9fafb; }
+  .csv-mirror-body code:not(pre code) { background: #2d2d2d; color: #e5e7eb; }
+  .csv-mirror-body blockquote { background: #1a2e22; color: #9ca3af; }
+  .csv-mirror-body th  { background: #2d2d2d; }
+  .csv-mirror-body th,
+  .csv-mirror-body td  { border-color: #374151; }
+  .csv-mirror-body hr  { border-color: #374151; }
+}
+
+/* ── Scrollbar style (subtle) for thread panel ──────────────── */
+html.csv-active [data-csv-role="thread"]::-webkit-scrollbar {
+  width: 6px;
+}
+html.csv-active [data-csv-role="thread"]::-webkit-scrollbar-thumb {
+  background: rgba(156, 163, 175, 0.5);
+  border-radius: 3px;
+}
+html.csv-active [data-csv-role="thread"]::-webkit-scrollbar-track {
+  background: transparent;
+}

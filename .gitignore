@@ -1,0 +1,25 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Editor directories
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Build / packaging artefacts
+*.zip
+*.crx
+*.pem
+web-ext-artifacts/
+
+# Node (if tooling is added later)
+node_modules/
+npm-debug.log*
+
+# Python (if tooling is added later)
+__pycache__/
+*.py[cod]
+.env

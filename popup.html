@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChatGPT Split View</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      width: 260px;
+      background: #ffffff;
+      color: #111827;
+    }
+
+    .header {
+      background: #10a37f;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .header svg { flex-shrink: 0; }
+    .header-text h1 {
+      font-size: 14px;
+      font-weight: 600;
+      color: #fff;
+    }
+    .header-text p {
+      font-size: 11px;
+      color: rgba(255,255,255,0.78);
+      margin-top: 1px;
+    }
+
+    .body { padding: 16px; }
+
+    /* Toggle row */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+    .toggle-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: #374151;
+    }
+    .toggle-sub {
+      font-size: 11px;
+      color: #9ca3af;
+      margin-top: 2px;
+    }
+
+    /* iOS-style toggle switch */
+    .switch { position: relative; display: inline-block; width: 44px; height: 24px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: #d1d5db;
+      border-radius: 24px;
+      transition: 0.25s;
+    }
+    .slider::before {
+      content: '';
+      position: absolute;
+      height: 18px; width: 18px;
+      left: 3px; bottom: 3px;
+      background: white;
+      border-radius: 50%;
+      transition: 0.25s;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+    input:checked + .slider { background: #10a37f; }
+    input:checked + .slider::before { transform: translateX(20px); }
+
+    /* Status pill */
+    .status {
+      text-align: center;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 10px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      transition: background 0.2s, color 0.2s;
+    }
+    .status--on  { background: #d1fae5; color: #065f46; }
+    .status--off { background: #f3f4f6; color: #6b7280; }
+
+    /* Info box */
+    .info {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 11.5px;
+      color: #166534;
+      line-height: 1.5;
+    }
+    .info strong { display: block; margin-bottom: 4px; font-size: 12px; }
+
+    /* Not on ChatGPT warning */
+    .warning {
+      background: #fef9c3;
+      border: 1px solid #fde047;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 11.5px;
+      color: #854d0e;
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+
+    .footer {
+      border-top: 1px solid #f3f4f6;
+      padding: 8px 16px;
+      font-size: 10.5px;
+      color: #9ca3af;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none"
+         stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="3" width="18" height="18" rx="2"/>
+      <line x1="12" y1="3" x2="12" y2="21"/>
+    </svg>
+    <div class="header-text">
+      <h1>ChatGPT Split View</h1>
+      <p>Read &amp; type — without scrolling</p>
+    </div>
+  </div>
+
+  <div class="body">
+
+    <div id="warning" class="warning" style="display:none">
+      ⚠️ Open <strong>chat.openai.com</strong> or <strong>chatgpt.com</strong> first, then toggle split view.
+    </div>
+
+    <div class="toggle-row">
+      <div>
+        <div class="toggle-label">Split View</div>
+        <div class="toggle-sub">Conversation left · Input right</div>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="toggle" />
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <div id="status" class="status status--off">● Disabled</div>
+
+    <div class="info">
+      <strong>How it works</strong>
+      The chat history stays on the <b>left</b> — you can keep reading while you type your next message on the <b>right</b>. No more losing your place!
+    </div>
+
+  </div>
+
+  <div class="footer">You can also toggle via the <b>⊞</b> button on the page</div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
